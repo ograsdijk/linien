@@ -28,6 +28,7 @@ import numpy as np
 from linien_common.common import DECIMATION, MAX_N_POINTS, N_POINTS
 from linien_common.config import ACQUISITION_PORT
 from linien_server.csr import PythonCSR
+from linien_server.signal_routing import name_signals
 from pyrp3.board import RedPitaya  # type: ignore
 from pyrp3.instrument import TriggerSource  # type: ignore
 from rpyc import Service
@@ -67,6 +68,7 @@ class AcquisitionService(Service):
         self.raw_acquisition_decimation = 0
 
         self.dual_channel = False
+        self.fast_b_input = 0
 
         self.stop_event = Event()
         self.pause_event = Event()
@@ -157,27 +159,13 @@ class AcquisitionService(Service):
             for sub_channel_idx in (0, 1):
                 signals.append(channel_data[sub_channel_idx])
 
-        signals_named = {}
-
-        if not self.locked:
-            signals_named["error_signal_1"] = signals[0]
-
-            if self.fetch_additional_signals and len(signals) >= 3:
-                signals_named["error_signal_1_quadrature"] = signals[2]
-
-            if self.dual_channel:
-                signals_named["error_signal_2"] = signals[1]
-                if self.fetch_additional_signals and len(signals) >= 3:
-                    signals_named["error_signal_2_quadrature"] = signals[3]
-            else:
-                signals_named["monitor_signal"] = signals[1]
-
-        else:
-            signals_named["error_signal"] = signals[0]
-            signals_named["control_signal"] = signals[1]
-
-            if not self.dual_channel and len(signals) >= 3:
-                signals_named["monitor_signal"] = signals[2]
+        signals_named = name_signals(
+            signals,
+            locked=self.locked,
+            dual_channel=self.dual_channel,
+            fast_b_input=self.fast_b_input,
+            fetch_additional_signals=self.fetch_additional_signals,
+        )
 
         slow_out = self.csr.get("logic_slow_value")
         slow_out = slow_out if slow_out <= 8191 else slow_out - 16384
@@ -271,6 +259,9 @@ class AcquisitionService(Service):
 
     def exposed_set_dual_channel(self, dual_channel):
         self.dual_channel = dual_channel
+
+    def exposed_set_fast_b_input(self, fast_b_input: int) -> None:
+        self.fast_b_input = fast_b_input
 
     def exposed_set_csr(self, key: str, value: int) -> None:
         self.csr_queue.append((key, value))

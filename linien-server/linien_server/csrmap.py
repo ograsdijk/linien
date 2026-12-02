@@ -143,6 +143,7 @@ csr = {
     'fast_b_out_q_min': (1, 0x08e, 25, False),
     'fast_b_dx_sel': (1, 0x092, 4, True),
     'fast_b_dy_sel': (1, 0x093, 4, True),
+    'fast_b_input_select': (1, 0x094, 1, True),
     'gpio_n_ins': (30, 0x000, 8, False),
     'gpio_n_outs': (30, 0x001, 8, True),
     'gpio_n_oes': (30, 0x002, 8, True),

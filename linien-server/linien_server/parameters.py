@@ -135,12 +135,19 @@ class Parameters:
               enabled. Otherwise the un-demodulated monitor_signal` is shown.
           - `monitor_signal`:
               Signal recorded from ANALOG IN 1 without demodulation. Only available if
-              dual channel mode is not enabled.
+              dual channel mode is not enabled and `fast_b_input` is 0.
+          - `secondary_demod_signal` and `secondary_demod_signal_quadrature`:
+              IQ-demodulated output of chain B when it reads ANALOG IN 0
+              (`fast_b_input` = 1) and dual channel mode is not enabled. Replaces
+              `monitor_signal`.
         Locked state:
           - `error_signal`:
               Error signal that is fed into the PID controller.
           - `control_signal`:
               Output of the PID controller.
+          - `monitor_signal`, or `secondary_demod_signal` and
+            `secondary_demod_signal_quadrature`:
+              As in the unlocked state (not in dual channel mode).
           - `slow`:
               Output of slow additional integrator on slow analog output. Note that this
               value is not an array but a single point.
@@ -377,6 +384,21 @@ class Parameters:
         """
         This parameter allows for multi-f (e.g. 3f or 5f) demodulation. Default value is
         1, indicating that 1f demodulation is used.
+        """
+
+        self.fast_b_input = Parameter(
+            min_=0, max_=1, start=0, restorable=True, loggable=True
+        )
+        """
+        Input of demodulation chain B: 0 = ANALOG IN 1 (default, stock behaviour),
+        1 = ANALOG IN 0, i.e. the same input as chain A.
+
+        Requires gateware with the fast_b input multiplexer (CSR
+        `fast_b_input_select`); stock gateware ignores it. With 1 and dual-channel mode
+        disabled, chain B demodulates the photodiode signal of chain A independently
+        (e.g. at 2f via `demodulation_multiplier_b = 2`) without contributing to the
+        error signal, and its output is acquired as `secondary_demod_signal` (and
+        `secondary_demod_signal_quadrature`) instead of `monitor_signal`.
         """
 
         self.offset_a = Parameter(
