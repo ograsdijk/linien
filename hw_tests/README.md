@@ -24,6 +24,11 @@ output -1682 (range -1683…-1679) and +1945 (range +1941…+1946) for the two l
 points; error mean -0.3 counts, always within -6.3…+5.0; per-frame peak-to-peak at
 most 12 counts (error) and 1 count (control).
 
+**GUI 2.1.0+2f (858fe40), by hand:** the "demodulate FAST IN 1 in chain B" checkbox
+appears, the Channel 2 spectroscopy tab unlocks with it, the "chain B (1f)" trace lies
+on the error signal with equal settings, "chain B (2f)" drops to about zero, and
+unticking restores the monitor trace and labels.
+
 **Signal-history fix (232c079), 15 min soak:** 0 events; the server delivered a
 steady 1,004–1,009 frames/min for the whole lock, against 906 falling to 375
 frames/min within 10 minutes before the fix.
