@@ -67,7 +67,14 @@ class ModulationAndSweepPanel(QtWidgets.QWidget):
         )
         param2ui(self.parameters.sweep_speed, self.sweepSpeedComboBox)
 
-        self.parameters.dual_channel.add_callback(self.dual_channel_changed)
+        self.has_fast_b_input = hasattr(self.parameters, "fast_b_input_supported")
+        self.parameters.dual_channel.add_callback(
+            lambda value: self.update_chain_b_panel(dual_channel=value)
+        )
+        if self.has_fast_b_input:
+            self.parameters.fast_b_input.add_callback(
+                lambda value: self.update_chain_b_panel(fast_b_input=value)
+            )
 
         def pid_only_mode_changed(pid_only_mode_enabled):
             """Disables controls that are irrelevant if PID-only mode is enabled"""
@@ -109,6 +116,20 @@ class ModulationAndSweepPanel(QtWidgets.QWidget):
         self.parameters.sweep_speed.value = decimation
         self.control.write_registers()
 
-    def dual_channel_changed(self, value):
-        self.spectroscopyBPanel.setEnabled(value)
-        self.spectroscopyBPanelDisabled.setVisible(not value)
+    def update_chain_b_panel(self, dual_channel=None, fast_b_input=None):
+        """Chain B's settings are used in dual-channel mode and when chain B
+        demodulates FAST IN 1 (`fast_b_input`, e.g. for 2f)."""
+        if dual_channel is None:
+            dual_channel = self.parameters.dual_channel.value
+        if fast_b_input is None:
+            fast_b_input = (
+                self.parameters.fast_b_input.value if self.has_fast_b_input else 0
+            )
+        used = bool(dual_channel) or bool(fast_b_input)
+        self.spectroscopyBPanel.setEnabled(used)
+        self.spectroscopyBPanelDisabled.setVisible(not used)
+        if self.has_fast_b_input:
+            self.spectroscopyBPanelDisabled.setText(
+                'Enable dual channel spectroscopy or "demodulate FAST IN 1 in chain B" '
+                'in the "General" tab in order to use the second channel.'
+            )

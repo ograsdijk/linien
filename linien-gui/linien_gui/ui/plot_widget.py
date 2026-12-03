@@ -446,6 +446,17 @@ class PlotWidget(pg.PlotWidget):
             if not check_plot_data(self.parameters.lock.value, to_plot):
                 return
 
+            # With `fast_b_input` (e.g. 2f), chain B's demodulated FAST IN 1 replaces
+            # the monitor signal; it is shown in the monitor's place (trace, history,
+            # signal strength).
+            if "secondary_demod_signal" in to_plot and "monitor_signal" not in to_plot:
+                to_plot = dict(to_plot)
+                to_plot["monitor_signal"] = to_plot["secondary_demod_signal"]
+                if "secondary_demod_signal_quadrature" in to_plot:
+                    to_plot["error_signal_2_quadrature"] = to_plot[
+                        "secondary_demod_signal_quadrature"
+                    ]
+
             # we also call this if the laser is not locked because it resets the history
             # in this case
             update_signal_history(
@@ -481,6 +492,13 @@ class PlotWidget(pg.PlotWidget):
                     list(range(len(to_plot["control_signal"]))),
                     to_plot["control_signal"] / V,
                 )
+
+                secondary = to_plot.get("secondary_demod_signal")
+                self.monitorSignal.setVisible(secondary is not None)
+                if secondary is not None:
+                    self.monitorSignal.setData(
+                        list(range(len(secondary))), secondary / V
+                    )
 
                 self.controlSignalHistory.setVisible(True)
                 self.controlSignalHistory.setData(

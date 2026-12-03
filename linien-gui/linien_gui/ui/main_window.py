@@ -150,6 +150,13 @@ class MainWindow(QtWidgets.QMainWindow):
             )
 
         self.parameters.dual_channel.add_callback(self.update_legend_text)
+        if hasattr(self.parameters, "fast_b_input_supported"):
+            for name in ("fast_b_input", "demodulation_multiplier_b"):
+                getattr(self.parameters, name).add_callback(
+                    lambda _: self.update_legend_text(
+                        self.parameters.dual_channel.value
+                    )
+                )
 
     def change_sweep_control_visibility(self, *args):
         al_running = self.parameters.autolock_running.value
@@ -189,6 +196,18 @@ class MainWindow(QtWidgets.QMainWindow):
         self.monitorLegendLabel.setVisible(not dual_channel)
         self.combinedErrorLegendLabel.setText(
             "error" if not dual_channel else "combined error"
+        )
+        # with `fast_b_input`, chain B's demodulated FAST IN 1 replaces the monitor
+        secondary = (
+            not dual_channel
+            and hasattr(self.parameters, "fast_b_input")
+            and bool(self.parameters.fast_b_input.value)
+        )
+        if secondary:
+            name = f"chain B ({self.parameters.demodulation_multiplier_b.value}f)"
+        self.monitorLegendLabel.setText(name if secondary else "monitor")
+        self.monitorSignalHistoryLegendLabel.setText(
+            name if secondary else "monitor signal"
         )
 
     def show(self, host: str, name: str) -> None:  # type: ignore[override]

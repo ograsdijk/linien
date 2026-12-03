@@ -58,6 +58,23 @@ class GeneralPanel(QtWidgets.QWidget):
         self.channelMixingSlider.valueChanged.connect(self.on_channel_mixing_changed)
         self.pidOnlyModeCheckBox.stateChanged.connect(self.on_pid_only_mode_changed)
         self.dualChannelCheckBox.stateChanged.connect(self.on_dual_channel_changed)
+
+        # Second demodulation of FAST IN 1 in chain B (e.g. 2f), only offered when
+        # the server reports gateware with the fast_b input multiplexer.
+        self.fastBInputCheckBox = QtWidgets.QCheckBox(
+            "demodulate FAST IN 1 in chain B too (e.g. 2f)"
+        )
+        self.fastBInputCheckBox.setToolTip(
+            "Chain B reads FAST IN 1 instead of FAST IN 2 and demodulates it with its "
+            "own settings (Modulation, Sweep & Spectroscopy > channel B). Its output is "
+            "shown instead of the monitor signal and does not enter the error signal."
+        )
+        self.fastBInputCheckBox.setVisible(False)
+        layout = self.dualChannelCheckBox.parentWidget().layout()
+        layout.insertWidget(
+            layout.indexOf(self.dualChannelCheckBox) + 1, self.fastBInputCheckBox
+        )
+        self.fastBInputCheckBox.stateChanged.connect(self.on_fast_b_input_changed)
         self.modulationChannelComboBox.currentIndexChanged.connect(
             self.on_mod_channel_changed
         )
@@ -95,12 +112,14 @@ class GeneralPanel(QtWidgets.QWidget):
 
         param2ui(self.parameters.pid_only_mode, self.pidOnlyModeCheckBox)
 
+        self.has_fast_b_input = hasattr(
+            self.parameters, "fast_b_input_supported"
+        ) and bool(self.parameters.fast_b_input_supported.value)
+        self.fastBInputCheckBox.setVisible(self.has_fast_b_input)
+
         def on_dual_channel_changed(value):
             self.dualChannelMixingGroupBox.setVisible(value)
-            self.fast_in_1_status.setText(
-                "error signal" if not value else "error signal 1"
-            )
-            self.fast_in_2_status.setText("monitor" if not value else "error signal 2")
+            self.update_input_labels(dual_channel=value)
             return value
 
         param2ui(
@@ -108,6 +127,11 @@ class GeneralPanel(QtWidgets.QWidget):
             self.dualChannelCheckBox,
             on_dual_channel_changed,
         )
+        if self.has_fast_b_input:
+            param2ui(self.parameters.fast_b_input, self.fastBInputCheckBox, bool)
+            self.parameters.fast_b_input.add_callback(
+                lambda value: self.update_input_labels(fast_b_input=value)
+            )
 
         param2ui(
             self.parameters.channel_mixing,
@@ -177,6 +201,32 @@ class GeneralPanel(QtWidgets.QWidget):
             self.dualChannelCheckBox.checkState() > 0
         )
         self.control.write_registers()
+
+    def on_fast_b_input_changed(self):
+        self.parameters.fast_b_input.value = int(
+            self.fastBInputCheckBox.checkState() > 0
+        )
+        self.control.write_registers()
+
+    def update_input_labels(self, dual_channel=None, fast_b_input=None) -> None:
+        if dual_channel is None:
+            dual_channel = self.parameters.dual_channel.value
+        if fast_b_input is None and self.has_fast_b_input:
+            fast_b_input = self.parameters.fast_b_input.value
+        dual_channel = bool(dual_channel)
+        secondary = self.has_fast_b_input and not dual_channel and bool(fast_b_input)
+        # chain B's input only matters outside dual-channel mode
+        self.fastBInputCheckBox.setEnabled(not dual_channel)
+        self.fast_in_1_status.setText(
+            "error signal 1"
+            if dual_channel
+            else "error signal + chain B" if secondary else "error signal"
+        )
+        self.fast_in_2_status.setText(
+            "error signal 2"
+            if dual_channel
+            else "not used" if secondary else "monitor"
+        )
 
     def on_mod_channel_changed(self, channel):
         self.parameters.mod_channel.value = channel

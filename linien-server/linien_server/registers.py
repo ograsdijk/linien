@@ -72,6 +72,7 @@ class Registers:
         self.fast_b_input_supported = bool(
             self.acquisition.exposed_fast_b_input_supported()
         )
+        self.parameters.fast_b_input_supported.value = self.fast_b_input_supported
         self.parameters.fast_b_input.add_callback(
             self._set_fast_b_input, call_immediately=True
         )

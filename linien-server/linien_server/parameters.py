@@ -401,6 +401,12 @@ class Parameters:
         `secondary_demod_signal_quadrature`) instead of `monitor_signal`.
         """
 
+        self.fast_b_input_supported = Parameter(start=False)
+        """
+        Read-only, set by the server at start: whether the loaded gateware has the
+        fast_b input multiplexer. Clients offer `fast_b_input` only if this is `True`.
+        """
+
         self.offset_a = Parameter(
             min_=-8191, max_=8191, start=0, restorable=True, loggable=True
         )

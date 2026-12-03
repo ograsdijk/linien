@@ -87,6 +87,7 @@ def _registers(monkeypatch, supported, start=0):
 
 def test_mux_gateware_accepts_fast_b_input_1(monkeypatch):
     regs, params, acq = _registers(monkeypatch, supported=True)
+    assert params.fast_b_input_supported.value is True
     params.fast_b_input.value = 1
     assert params.fast_b_input.value == 1
     assert acq.fast_b_input_calls == [0, 1]
@@ -94,6 +95,7 @@ def test_mux_gateware_accepts_fast_b_input_1(monkeypatch):
 
 def test_stock_gateware_refuses_fast_b_input_1(monkeypatch):
     regs, params, acq = _registers(monkeypatch, supported=False)
+    assert params.fast_b_input_supported.value is False
     params.fast_b_input.value = 1
     assert params.fast_b_input.value == 0
     assert 1 not in acq.fast_b_input_calls
