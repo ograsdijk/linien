@@ -88,6 +88,10 @@ def main():
     try:
         apply(c, **SETTINGS)
         print(f"server {c.connection.root.get_server_version()}")
+        # Discard frames acquired before the new settings took effect (a freshly
+        # started server lags most), so the first phase point is not a mix.
+        apply(c, demodulation_phase_a=PHASES[0], demodulation_phase_b=PHASES[0])
+        frames(c, settle=3.0)
 
         print("\n1. chain B (via MUX, 1f) vs chain A, same phase")
         print(" phase   A mean     B mean    B-A   (A, B in ADC counts)")

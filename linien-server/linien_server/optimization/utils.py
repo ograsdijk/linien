@@ -16,7 +16,7 @@
 # along with Linien.  If not, see <http://www.gnu.org/licenses/>.
 
 import numpy as np
-from scipy import optimize, stats
+from linien_common.dsp import linear_slope, minimize_scalar_bounded
 
 # after the line was centered, its width will be 1/FINAL_ZOOM_FACTOR of the view.
 FINAL_ZOOM_FACTOR = 20
@@ -36,9 +36,7 @@ def get_max_slope(signal, final_zoom_factor):
 
     crop_of_crop = crop[idx[0] : idx[1]]
 
-    slope, intercept, r_value, p_value, std_err = stats.linregress(
-        list(range(len(crop_of_crop))), crop_of_crop
-    )
+    slope = linear_slope(np.arange(len(crop_of_crop)), crop_of_crop)
 
     # x_diff = np.abs(idx[0] - idx[1])
     # return abs(slope * x_diff)
@@ -56,9 +54,7 @@ def optimize_phase_from_iq(i, q, final_zoom_factor):
         calculated = calculate_spectrum_from_iq(i, q, phase)
         return get_max_slope(calculated, final_zoom_factor)
 
-    min_result = optimize.minimize_scalar(
-        lambda phase: -1 * iq2slope(phase), method="Bounded", bounds=(0, 360)
+    phase, fun = minimize_scalar_bounded(
+        lambda phase: -1 * iq2slope(phase), bounds=(0, 360)
     )
-    assert min_result.success
-
-    return min_result.x, abs(min_result.fun)
+    return phase, abs(fun)

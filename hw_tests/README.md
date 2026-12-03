@@ -35,6 +35,15 @@ unticking restores the monitor trace and labels. With bf1624b, Channel 2 at "DC"
 steady 1,004–1,009 frames/min for the whole lock, against 906 falling to 375
 frames/min within 10 minutes before the fix.
 
+**NumPy 2 build (2.1.0+2f.np2, see `NUMPY2.md`), NumPy 2.2.5 on the board and on
+the PC:** MUX loopback all pass (worst |B-A| 0.1 counts, 2f at most 2.0 counts).
+15 min soak: 0 events (15,405 frames, 29 steps); 1,023–1,029 frames/min
+throughout; settled control 1945 (1942…1945) and -1682 (-1683…-1679), the same as
+on NumPy 1.26; error mean -0.3 counts, within -5.8…+4.6; per-frame peak-to-peak at
+most 10 counts (error) and 1 count (control). The first loopback run failed only at
+the first phase point, where the freshly started server still delivered frames from
+before the settings changed; the script now discards a warm-up batch.
+
 The slow-corner timing analysis reports about -7 ns setup slack on this image, as on
 the stock v2.1.0 image. A failure on the PID integrator or IIR paths, which run every
 8 ns, would show as jumps or lost lock; none appeared at 76–82 °C. Frames are about

@@ -19,7 +19,7 @@ import warnings
 from math import ceil, log2, pi
 from typing import Optional
 
-from scipy import signal
+import numpy as np
 
 
 def make_filter(
@@ -131,13 +131,10 @@ def quantize_filter(
     for i in bb + aa:
         assert -m <= i < m, (hex(int(i)), hex(int(m)))
 
-    with warnings.catch_warnings():
-        warnings.simplefilter("ignore", category=signal.BadCoefficients)
-        warnings.simplefilter("ignore", category=RuntimeWarning)
-        z, p, k = signal.tf2zpk(bb, aa)
+    p = np.roots(aa)  # poles
     if any(abs(_) > 1 for _ in p):
         warnings.warn(
-            "unstable filter: z={}, p={}, k={}".format(z, p, k), RuntimeWarning
+            "unstable filter: z={}, p={}".format(np.roots(bb), p), RuntimeWarning
         )
 
     return bb, aa, shift

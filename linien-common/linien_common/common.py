@@ -23,7 +23,8 @@ from time import time
 from typing import Dict, Iterable, List, Tuple, Union
 
 import numpy as np
-from scipy.signal import correlate, resample
+
+from .dsp import correlate, resample
 
 MHz = 0x10000000 / 8
 Vpp = ((1 << 14) - 1) / 4

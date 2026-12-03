@@ -23,10 +23,10 @@ from time import sleep, time
 
 import numpy as np
 from linien_common.common import PSDAlgorithm
+from linien_common.dsp import welch
 from linien_server.optimization.engine import MultiDimensionalOptimizationEngine
-from pylpsd import lpsd
-from scipy import signal
 
+from .lpsd import lpsd
 from .parameters import Parameters
 
 ALL_DECIMATIONS = list(range(32))
@@ -52,14 +52,12 @@ def calculate_psd(
     sig = sig[100:-100]
 
     num_pts = 256
-    window = "hann"  # passed to scipy.signal.get_window for welch and lpsd
+    # both use a periodic Hann window
 
     sig = sig.astype(np.float64)
 
     if algorithm == PSDAlgorithm.WELCH:
-        f, Pxx = signal.welch(
-            sig, fs, window=window, nperseg=num_pts, scaling="density"
-        )
+        f, Pxx = welch(sig, fs, nperseg=num_pts)
     elif algorithm == PSDAlgorithm.LPSD:
         fmin = fs / len(sig) * 10  # lowest frequency of interest
         fmax = fs / 20.0  # highest frequency of interest
@@ -67,7 +65,6 @@ def calculate_psd(
         f, Pxx = lpsd(
             sig,
             fs,
-            window=window,
             fmin=fmin,
             fmax=fmax,
             Jdes=256,

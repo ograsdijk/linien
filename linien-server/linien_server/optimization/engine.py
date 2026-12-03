@@ -15,14 +15,11 @@
 # You should have received a copy of the GNU General Public License
 # along with Linien.  If not, see <http://www.gnu.org/licenses/>.
 
+import contextlib
+import io
+import logging
 import math
 import warnings
-
-with warnings.catch_warnings():
-    warnings.simplefilter("ignore")
-    import cma
-
-import logging
 
 from linien_common.common import MHz, Vpp
 from linien_server.optimization.utils import (
@@ -33,6 +30,19 @@ from linien_server.optimization.utils import (
 
 logger = logging.getLogger(__name__)
 logger.setLevel(logging.DEBUG)
+
+# cma tries SciPy and matplotlib and works without them. On Red Pitaya OS 2.07 both
+# come from apt, built for NumPy 1.x; under NumPy 2 their import fails with a long
+# traceback on stderr (cma catches the error). Keep that out of the server output.
+_stderr = io.StringIO()
+with warnings.catch_warnings(), contextlib.redirect_stderr(_stderr):
+    warnings.simplefilter("ignore")
+    import cma
+if _stderr.getvalue():
+    logger.debug(
+        "cma imported without its optional SciPy/matplotlib (built for another"
+        " NumPy); it does not need them here."
+    )
 
 
 class NoOptimizationEngine:

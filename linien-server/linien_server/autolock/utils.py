@@ -16,7 +16,7 @@
 # along with Linien.  If not, see <http://www.gnu.org/licenses/>.
 
 import numpy as np
-from scipy.signal import correlate
+from linien_common.dsp import correlate
 
 
 def get_lock_region(spectrum, target_idxs):
