@@ -395,9 +395,10 @@ class Parameters:
 
         Requires gateware with the fast_b input multiplexer (CSR
         `fast_b_input_select`); stock gateware ignores it. With 1 and dual-channel mode
-        disabled, chain B demodulates the photodiode signal of chain A independently
-        (e.g. at 2f via `demodulation_multiplier_b = 2`) without contributing to the
-        error signal, and its output is acquired as `secondary_demod_signal` (and
+        disabled, chain B processes the photodiode signal of chain A independently
+        (e.g. at 2f via `demodulation_multiplier_b = 2`, or its low-pass filtered DC
+        level via `demodulation_multiplier_b = 0` with phase 0) without contributing
+        to the error signal, and its output is acquired as `secondary_demod_signal` (and
         `secondary_demod_signal_quadrature`) instead of `monitor_signal`.
         """
 

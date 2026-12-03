@@ -27,6 +27,10 @@ from PyQt5 import QtWidgets, uic
 
 class SpectroscopyPanel(QtWidgets.QWidget):
     CHANNEL: Union[str, None] = None
+    # Channel B also offers "DC" (demodulation multiplier 0): no demodulation, the
+    # low-pass filtered input level passes through, e.g. the unmodulated reflection
+    # signal when chain B reads FAST IN 1.
+    OFFERS_DC = False
 
     automaticFilterCheckBox: QtWidgets.QCheckBox
     demodulationFrequencyComboBox: CustomDoubleSpinBoxNoSign
@@ -38,6 +42,15 @@ class SpectroscopyPanel(QtWidgets.QWidget):
     def __init__(self, *args):
         super(SpectroscopyPanel, self).__init__(*args)
         uic.loadUi(UI_PATH / "spectroscopy_panel.ui", self)
+        # combo box index of demodulation multiplier m is m - multiplier_offset
+        self.multiplier_offset = 1
+        if self.OFFERS_DC:
+            self.demodulationFrequencyComboBox.insertItem(0, "DC")
+            self.demodulationFrequencyComboBox.setToolTip(
+                "DC: no demodulation; the input level passes through the low-pass "
+                "filters (set the phase to 0, other phases scale it by their cosine)."
+            )
+            self.multiplier_offset = 0
         self.app = get_linien_app_instance()
         self.app.connection_established.connect(self.on_connection_established)
 
@@ -115,7 +128,7 @@ class SpectroscopyPanel(QtWidgets.QWidget):
         param2ui(
             self.get_param("demodulation_multiplier"),
             self.demodulationFrequencyComboBox,
-            lambda value: value - 1,
+            lambda value: value - self.multiplier_offset,
         )
         param2ui(
             self.get_param("offset"), self.signalOffsetSpinBox, lambda v: v / 8191.0
@@ -158,7 +171,7 @@ class SpectroscopyPanel(QtWidgets.QWidget):
         self.control.exposed_write_registers()
 
     def change_demod_multiplier(self, idx):
-        self.get_param("demodulation_multiplier").value = idx + 1
+        self.get_param("demodulation_multiplier").value = idx + self.multiplier_offset
         self.control.exposed_write_registers()
 
 
@@ -168,3 +181,4 @@ class SpectroscopyChannelAPanel(SpectroscopyPanel):
 
 class SpectroscopyChannelBPanel(SpectroscopyPanel):
     CHANNEL = "b"
+    OFFERS_DC = True

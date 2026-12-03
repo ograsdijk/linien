@@ -204,7 +204,8 @@ class MainWindow(QtWidgets.QMainWindow):
             and bool(self.parameters.fast_b_input.value)
         )
         if secondary:
-            name = f"chain B ({self.parameters.demodulation_multiplier_b.value}f)"
+            multiplier = self.parameters.demodulation_multiplier_b.value
+            name = f"chain B ({multiplier}f)" if multiplier else "chain B (DC)"
         self.monitorLegendLabel.setText(name if secondary else "monitor")
         self.monitorSignalHistoryLegendLabel.setText(
             name if secondary else "monitor signal"

@@ -59,15 +59,17 @@ class GeneralPanel(QtWidgets.QWidget):
         self.pidOnlyModeCheckBox.stateChanged.connect(self.on_pid_only_mode_changed)
         self.dualChannelCheckBox.stateChanged.connect(self.on_dual_channel_changed)
 
-        # Second demodulation of FAST IN 1 in chain B (e.g. 2f), only offered when
+        # Chain B on FAST IN 1 (e.g. 2f or the DC level), only offered when
         # the server reports gateware with the fast_b input multiplexer.
         self.fastBInputCheckBox = QtWidgets.QCheckBox(
-            "demodulate FAST IN 1 in chain B too (e.g. 2f)"
+            "chain B reads FAST IN 1 (2f or DC level)"
         )
         self.fastBInputCheckBox.setToolTip(
-            "Chain B reads FAST IN 1 instead of FAST IN 2 and demodulates it with its "
-            "own settings (Modulation, Sweep & Spectroscopy > channel B). Its output is "
-            "shown instead of the monitor signal and does not enter the error signal."
+            "Chain B reads FAST IN 1 instead of FAST IN 2 and processes it with its own "
+            "settings (Modulation, Sweep & Spectroscopy > Channel 2): for example "
+            "demodulated at 2f, or at DC for the unmodulated signal level. Its output "
+            "is shown instead of the monitor signal and does not enter the error "
+            "signal."
         )
         self.fastBInputCheckBox.setVisible(False)
         layout = self.dualChannelCheckBox.parentWidget().layout()

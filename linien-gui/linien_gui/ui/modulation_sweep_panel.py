@@ -130,6 +130,6 @@ class ModulationAndSweepPanel(QtWidgets.QWidget):
         self.spectroscopyBPanelDisabled.setVisible(not used)
         if self.has_fast_b_input:
             self.spectroscopyBPanelDisabled.setText(
-                'Enable dual channel spectroscopy or "demodulate FAST IN 1 in chain B" '
+                'Enable dual channel spectroscopy or "chain B reads FAST IN 1" '
                 'in the "General" tab in order to use the second channel.'
             )
