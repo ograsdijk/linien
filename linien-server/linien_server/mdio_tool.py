@@ -23,13 +23,25 @@ logger = logging.getLogger(__name__)
 logger.setLevel(logging.DEBUG)
 
 
+def _binary_path() -> Path:
+    """Path of the bundled mdio-tool, made executable if needed.
+
+    A wheel built on Windows loses the executable bit that git stores for this file.
+    """
+    path = Path(__file__).parent / "mdio-tool"
+    mode = path.stat().st_mode
+    if mode & 0o111 != 0o111:
+        path.chmod(mode | 0o111)
+    return path
+
+
 def enable_ethernet_blinking() -> None:
     """
     Enable the blinking of the ethernet LEDs.
 
     See https://github.com/RedPitaya/RedPitaya/issues/205 for details.
     """
-    binary_path = Path(__file__).parent / "mdio-tool"
+    binary_path = _binary_path()
     logger.info(f"Enabling ethernet blinking with mdio-tool at {binary_path}")
     subprocess.run([f"{binary_path}", "w", "eth0", "0x1b", "0x0f00"])
 
@@ -40,6 +52,6 @@ def disable_ethernet_blinking() -> None:
 
     See https://github.com/RedPitaya/RedPitaya/issues/205 for details.
     """
-    binary_path = Path(__file__).parent / "mdio-tool"
+    binary_path = _binary_path()
     logger.info(f"Disabling ethernet blinking with mdio-tool at {binary_path}")
     subprocess.run([f"{binary_path}", "w", "eth0", "0x1b", "0x0000"])
