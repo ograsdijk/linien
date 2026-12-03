@@ -107,3 +107,16 @@ def name_signals(
             else:
                 named["monitor_signal"] = signals[2]
     return named
+
+
+def gateware_has_fast_b_input_select(csr) -> bool:
+    """Whether the loaded gateware has the fast_b input multiplexer.
+
+    Writes 1 to `fast_b_input_select`, reads it back and restores 0 (ADC B, the reset
+    default). Stock gateware has no register at that address: the write is ignored and
+    the read returns 0. `csr` is a `PythonCSR` (or anything with its `get`/`set`).
+    """
+    csr.set("fast_b_input_select", 1)
+    present = csr.get("fast_b_input_select") == 1
+    csr.set("fast_b_input_select", 0)
+    return present

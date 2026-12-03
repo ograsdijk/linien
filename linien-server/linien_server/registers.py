@@ -15,6 +15,7 @@
 # You should have received a copy of the GNU General Public License
 # along with Linien.  If not, see <http://www.gnu.org/licenses/>.
 
+import logging
 from typing import Optional
 
 import numpy as np
@@ -26,6 +27,8 @@ from linien_server.parameters import Parameters
 from . import csrmap
 from .iir_coeffs import make_filter
 from .signal_routing import scope_signal_selection
+
+logger = logging.getLogger(__name__)
 
 
 class Registers:
@@ -66,9 +69,23 @@ class Registers:
         self.parameters.dual_channel.add_callback(
             self.acquisition.exposed_set_dual_channel, call_immediately=True
         )
-        self.parameters.fast_b_input.add_callback(
-            self.acquisition.exposed_set_fast_b_input, call_immediately=True
+        self.fast_b_input_supported = bool(
+            self.acquisition.exposed_fast_b_input_supported()
         )
+        self.parameters.fast_b_input.add_callback(
+            self._set_fast_b_input, call_immediately=True
+        )
+
+    def _set_fast_b_input(self, fast_b_input: int) -> None:
+        if fast_b_input and not self.fast_b_input_supported:
+            logger.error(
+                "fast_b_input = 1 needs gateware with the fast_b input multiplexer; "
+                "the loaded gateware has none. Keeping fast_b_input = 0."
+            )
+            # re-enters this callback with 0
+            self.parameters.fast_b_input.value = 0
+            return
+        self.acquisition.exposed_set_fast_b_input(fast_b_input)
 
     def write_registers(self):
         """Writes data from `parameters` to the FPGA."""

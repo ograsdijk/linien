@@ -264,3 +264,52 @@ def test_switching_takes_effect_in_the_same_cycle():
 
     run_simulation(top, tb(), clocks=CLOCKS, special_overrides=OVERRIDES)
     assert not errors, "\n".join(errors[:5])
+
+
+def _bus_access(lm, addr, write=None):
+    """One access through the PS bus port (sys2csr), as the server's PythonCSR does:
+    byte address (bank << 11) + (csr_addr << 2)."""
+    bus = lm.syscdc.target
+    yield bus.addr.eq(addr)
+    if write is None:
+        yield bus.ren.eq(1)
+    else:
+        yield bus.wdata.eq(write)
+        yield bus.wen.eq(1)
+    yield
+    yield bus.ren.eq(0)
+    yield bus.wen.eq(0)
+    for _ in range(4):
+        yield
+    return (yield bus.rdata)
+
+
+def test_server_probe_reads_back_only_on_mux_gateware(original_linien_module):
+    """The server's start-up probe writes 1 to fast_b_input_select and reads it back.
+    On the v2.1.0 gateware that address is unmapped: the read must return 0 and the
+    write must not change any other register of the fast_b bank."""
+    from linien_server import csrmap
+
+    bank, csr_addr, _, _ = csrmap.csr["fast_b_input_select"]
+    probe = (bank << 11) + (csr_addr << 2)
+    bank_addrs = [(bank << 11) + (a << 2) for a in range(csr_addr)]
+    pair = _Pair(original_linien_module)
+    results = {}
+
+    def read_bank(side):
+        values = []
+        for a in bank_addrs:
+            values.append((yield from _bus_access(side, a)))
+        return values
+
+    def tb():
+        for name, side in (("orig", pair.orig.linien), ("mod", pair.mod.linien)):
+            before = yield from read_bank(side)
+            yield from _bus_access(side, probe, write=1)
+            readback = yield from _bus_access(side, probe)
+            after = yield from read_bank(side)
+            results[name] = (readback, before == after)
+
+    run_simulation(pair, tb(), clocks=CLOCKS, special_overrides=OVERRIDES)
+    assert results["mod"] == (1, True)
+    assert results["orig"] == (0, True)

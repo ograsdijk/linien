@@ -28,7 +28,7 @@ import numpy as np
 from linien_common.common import DECIMATION, MAX_N_POINTS, N_POINTS
 from linien_common.config import ACQUISITION_PORT
 from linien_server.csr import PythonCSR
-from linien_server.signal_routing import name_signals
+from linien_server.signal_routing import gateware_has_fast_b_input_select, name_signals
 from pyrp3.board import RedPitaya  # type: ignore
 from pyrp3.instrument import TriggerSource  # type: ignore
 from rpyc import Service
@@ -46,6 +46,14 @@ class AcquisitionService(Service):
 
         self.red_pitaya = RedPitaya()
         self.csr = PythonCSR(self.red_pitaya)
+        self.fast_b_input_supported = gateware_has_fast_b_input_select(self.csr)
+        if self.fast_b_input_supported:
+            logger.info("Gateware has the fast_b input multiplexer.")
+        else:
+            logger.warning(
+                "Gateware has no fast_b input multiplexer (stock image?); "
+                "fast_b_input = 1 will be refused."
+            )
         self.csr_queue: list[tuple[str, int]] = []
         self.csr_iir_queue: list[tuple[str, list[float], list[float]]] = []
 
@@ -259,6 +267,9 @@ class AcquisitionService(Service):
 
     def exposed_set_dual_channel(self, dual_channel):
         self.dual_channel = dual_channel
+
+    def exposed_fast_b_input_supported(self) -> bool:
+        return self.fast_b_input_supported
 
     def exposed_set_fast_b_input(self, fast_b_input: int) -> None:
         self.fast_b_input = fast_b_input
