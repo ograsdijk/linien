@@ -28,7 +28,7 @@ from typing import Any, Callable
 
 import numpy as np
 import rpyc
-from linien_common.common import N_POINTS, check_plot_data, update_signal_history
+from linien_common.common import N_POINTS, check_plot_data
 from linien_common.communication import (
     LinienControlService,
     ParameterValues,
@@ -44,6 +44,7 @@ from linien_server.noise_analysis import PIDOptimization, PSDAcquisition
 from linien_server.optimization.optimization import OptimizeSpectroscopy
 from linien_server.parameters import Parameters, restore_parameters, save_parameters
 from linien_server.registers import Registers
+from linien_server.signal_history import update_signal_history
 from rpyc.core.protocol import Connection
 from rpyc.utils.server import ThreadedServer
 
