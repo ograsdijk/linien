@@ -1,0 +1,33 @@
+# Hardware tests of the 2f image
+
+Both scripts need one loopback cable, OUT1 -> IN1, and ask for the board's SSH
+password (linien-client uses it to start the server). They change parameters while
+running and restore them at the end. Do not run them on a board that locks a laser.
+
+| Script | What it checks | Time |
+|---|---|---|
+| `fast_b_mux_loopback.py` | fast_b input MUX: chain B through the MUX equals chain A, 2f reads ~0, `fast_b_input = 0` restores stock routing | 2 min |
+| `closed_loop_soak.py` | closed loop through the worst-timing path (demodulator -> IIR -> limit -> PID integrator -> OUT1), lock point stepped every 30 s; flags jumps, spikes, unlocks | hours |
+
+## Results
+
+Board rp-f0fd8e, Red Pitaya OS 2.07, linien-server 2.1.0+2f (gateware sha256
+3b0f8142…), 2026-12-03.
+
+**MUX loopback: all pass.** Over a full turn of demodulation phase (1 MHz, 0.5 Vpp),
+chain B matched chain A within 0.1 counts while A swung +/-747 counts; chain B at 2f
+read at most 2.1 counts; `fast_b_input = 0` gave the stock trace set.
+
+**Closed-loop soak: 0 events in 2.26 h** (51,498 frames, 270 lock-point steps of
++/-1500 counts, P = 50, I = 5), FPGA die temperature 76.4–81.7 °C. Settled control
+output -1682 (range -1683…-1679) and +1945 (range +1941…+1946) for the two lock
+points; error mean -0.3 counts, always within -6.3…+5.0; per-frame peak-to-peak at
+most 12 counts (error) and 1 count (control).
+
+The slow-corner timing analysis reports about -7 ns setup slack on this image, as on
+the stock v2.1.0 image. A failure on the PID integrator or IIR paths, which run every
+8 ns, would show as jumps or lost lock; none appeared at 76–82 °C. Frames are about
+0.1–0.16 s apart and the loop recovers within a frame, so glitches that heal faster
+than that are not excluded by this run. Timing margin differs between chips: run the
+soak for 30–60 min on each board before use, and again if a board runs hotter than
+here.
