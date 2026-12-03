@@ -24,6 +24,10 @@ output -1682 (range -1683…-1679) and +1945 (range +1941…+1946) for the two l
 points; error mean -0.3 counts, always within -6.3…+5.0; per-frame peak-to-peak at
 most 12 counts (error) and 1 count (control).
 
+**Signal-history fix (232c079), 15 min soak:** 0 events; the server delivered a
+steady 1,004–1,009 frames/min for the whole lock, against 906 falling to 375
+frames/min within 10 minutes before the fix.
+
 The slow-corner timing analysis reports about -7 ns setup slack on this image, as on
 the stock v2.1.0 image. A failure on the PID integrator or IIR paths, which run every
 8 ns, would show as jumps or lost lock; none appeared at 76–82 °C. Frames are about
