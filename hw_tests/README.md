@@ -27,7 +27,9 @@ most 12 counts (error) and 1 count (control).
 **GUI 2.1.0+2f (858fe40), by hand:** the "demodulate FAST IN 1 in chain B" checkbox
 appears, the Channel 2 spectroscopy tab unlocks with it, the "chain B (1f)" trace lies
 on the error signal with equal settings, "chain B (2f)" drops to about zero, and
-unticking restores the monitor trace and labels.
+unticking restores the monitor trace and labels. With bf1624b, Channel 2 at "DC"
+(phase 0) shows the unmodulated IN1 level (the sweep ramp, with the sweep on OUT1) as
+"chain B (DC)".
 
 **Signal-history fix (232c079), 15 min soak:** 0 events; the server delivered a
 steady 1,004–1,009 frames/min for the whole lock, against 906 falling to 375
