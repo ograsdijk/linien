@@ -1,0 +1,7 @@
+# Migen/misoc as available when upstream built the shipped gateware.bin (7 July 2023).
+# Needs Python 3.10: Migen 0.9.2's name tracer does not support 3.11 bytecode.
+#   uv venv --python 3.10 study/fast_b_mux/work_2023/venv
+#   uv pip install --python study/fast_b_mux/work_2023/venv/Scripts/python.exe -r study/fast_b_mux/scripts/requirements_2023.txt ./linien-common
+#   uv pip install --python study/fast_b_mux/work_2023/venv/Scripts/python.exe migen==0.9.2   # misoc pulls the latest migen; pin it back
+misoc @ git+https://github.com/m-labs/misoc@6d48ce77b6746d3226a682790fbc95b90340986e
+migen==0.9.2

@@ -1,0 +1,32 @@
+diff --git a/gateware/linien_module.py b/gateware/linien_module.py
+index 5ea11bf..d2564f8 100644
+--- a/gateware/linien_module.py
++++ b/gateware/linien_module.py
+@@ -229,6 +229,11 @@ class LinienModule(Module, AutoCSR):
+             ],
+         )
+ 
++        # fast_b input select (0: ADC B, default; 1: ADC A), used by the input MUX in
++        # connect_everything(). Created after cross_connect() so it is the last CSR in
++        # the fast_b bank and no existing CSR address moves.
++        self.fast_b.input_select = CSRStorage(1)
++
+         csr_map = {
+             "dna": 28,
+             "xadc": 29,
+@@ -260,7 +265,14 @@ class LinienModule(Module, AutoCSR):
+ 
+         self.comb += [
+             self.fast_a.adc.eq(self.analog.adc_a),
+-            self.fast_b.adc.eq(self.analog.adc_b),
++            # combinatorial input MUX, no pipeline stage: 0 = ADC B (default), 1 = ADC A
++            self.fast_b.adc.eq(
++                Mux(
++                    self.fast_b.input_select.storage,
++                    self.analog.adc_a,
++                    self.analog.adc_b,
++                )
++            ),
+         ]
+ 
+         # now, we combine the output of the two paths, with a variable factor each.
