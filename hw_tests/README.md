@@ -1,13 +1,17 @@
 # Hardware tests of the 2f image
 
-Both scripts need one loopback cable, OUT1 -> IN1, and ask for the board's SSH
-password (linien-client uses it to start the server). They change parameters while
-running and restore them at the end. Do not run them on a board that locks a laser.
+`fast_b_mux_loopback.py` and `closed_loop_soak.py` need one loopback cable, OUT1 -> IN1, and ask for the board's
+SSH password (linien-client uses it to start the server). They change parameters
+while running and restore them at the end. Do not run them on a board that locks a
+laser. `psd_compare.py` only reads the server's last noise measurement and changes
+nothing, so it is safe on a locked board; it needs scipy, pylpsd and matplotlib on
+the PC.
 
 | Script | What it checks | Time |
 |---|---|---|
 | `fast_b_mux_loopback.py` | fast_b input MUX: chain B through the MUX equals chain A, 2f reads ~0, `fast_b_input = 0` restores stock routing | 2 min |
 | `closed_loop_soak.py` | closed loop through the worst-timing path (demodulator -> IIR -> limit -> PID integrator -> OUT1), lock point stepped every 30 s; flags jumps, spikes, unlocks | hours |
+| `psd_compare.py` | noise spectra: recomputes the server's last PSD measurement with this build's code and with stock SciPy/pylpsd, prints the largest relative difference per decimation, and plots both | 1 min |
 
 ## Results
 
